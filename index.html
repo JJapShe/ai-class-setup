@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 1:1 수업 준비 | 프로그램 한 번에 설치</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5b6475; --line:#dfe3ea; --accent:#1f5eff; --bg:#f7f8fa; --code:#10151f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:var(--bg); line-height:1.65; }
+  main { max-width:720px; margin:0 auto; padding:40px 20px 64px; }
+  h1 { font-size:1.6rem; margin:0 0 8px; }
+  h2 { font-size:1.15rem; margin:36px 0 12px; }
+  p, li { font-size:1.02rem; }
+  .lead { color:var(--muted); margin:0 0 24px; }
+  .notice { background:#fff7e6; border:1px solid #f3d89a; border-radius:10px; padding:14px 16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; }
+  ol { padding-left:1.3em; } ol li { margin:10px 0; }
+  .cmd { display:flex; gap:8px; align-items:stretch; margin:10px 0 4px; }
+  .cmd code { flex:1; background:var(--code); color:#e8edf7; border-radius:8px; padding:12px 14px; font-size:.86rem; overflow-x:auto; white-space:nowrap; font-family:Consolas,"D2Coding",monospace; }
+  button { border:0; border-radius:8px; background:var(--accent); color:#fff; font-size:1rem; padding:0 18px; cursor:pointer; min-height:44px; }
+  button:focus-visible { outline:3px solid #9bb8ff; outline-offset:2px; }
+  .copied { font-size:.9rem; color:#127a3a; min-height:1.4em; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); font-size:.97rem; }
+  th { background:#f0f2f6; font-weight:600; }
+  tr:last-child td { border-bottom:0; }
+  .small { color:var(--muted); font-size:.92rem; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>AI 1:1 수업 준비: 프로그램 한 번에 설치</h1>
+  <p class="lead">수업에 필요한 프로그램을 Windows 컴퓨터에 한 번에 설치합니다. 10~20분쯤 걸립니다.</p>
+
+  <p class="notice">강사에게 이 링크를 직접 받으신 분만 써 주세요. 모르는 사람이 보낸 명령은 PowerShell에 붙여 넣지 마세요.</p>
+
+  <h2>설치 순서 (Windows 10, 11)</h2>
+  <div class="card">
+    <ol>
+      <li>키보드의 <b>Windows 키</b>를 누르고 <b>PowerShell</b>이라고 입력한 뒤 Enter를 누릅니다. 파란색 또는 검은색 창이 열립니다.</li>
+      <li>아래 <b>복사</b> 버튼을 누릅니다.
+        <div class="cmd"><code id="cmd">불러오는 중</code><button type="button" id="copy">복사</button></div>
+        <div class="copied" id="copied" role="status" aria-live="polite"></div>
+      </li>
+      <li>PowerShell 창 안에서 <b>마우스 오른쪽 버튼</b>을 한 번 누르면 붙여 넣어집니다. 그다음 Enter를 누릅니다.</li>
+      <li>"어떤 AI를 쓰시나요?"가 나오면 유료 계정이 있는 AI의 번호를 입력하고 Enter를 누릅니다.</li>
+      <li>설치 중에 "이 앱이 디바이스를 변경하도록 허용하시겠어요?" 창이 뜨면 <b>예</b>를 누릅니다. 여러 번 뜰 수 있습니다.</li>
+      <li>"설치가 끝났습니다"가 나오면 PowerShell 창을 닫습니다.</li>
+    </ol>
+    <p class="small">빨간 글씨로 "설치하지 못한 것"이 나오면 그 화면을 사진으로 찍어 강사에게 보내 주세요. 수업 때 같이 해결합니다.</p>
+  </div>
+
+  <h2>설치되는 프로그램</h2>
+  <table>
+    <thead><tr><th>프로그램</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td>Orca</td><td>AI 에이전트를 띄워 쓰는 작업 화면</td></tr>
+      <tr><td>AI 에이전트 하나</td><td>고르신 AI(Claude Code, Codex, Antigravity 중 하나)</td></tr>
+      <tr><td>Git</td><td>작업 기록을 남기는 도구</td></tr>
+      <tr><td>Python</td><td>엑셀, 문서 작업에 쓰는 프로그램 실행 도구</td></tr>
+      <tr><td>Node.js</td><td>AI 도우미 기능(스킬)을 설치하는 도구</td></tr>
+    </tbody>
+  </table>
+  <p class="small">이미 설치된 프로그램은 건너뜁니다. 모든 프로그램은 Windows에 들어 있는 공식 설치 도구(winget)로 받습니다.</p>
+
+  <h2>맥북을 쓰시나요?</h2>
+  <p>맥북은 수업 때 강사와 같이 설치합니다. 미리 하실 일은 없습니다.</p>
+
+  <h2>설치 내용을 직접 보고 싶으시면</h2>
+  <p class="small">실행되는 스크립트 원문: <a id="src" href="v1/install-windows.ps1">install-windows.ps1</a>. 받은 파일은 컴퓨터의 임시 폴더(%TEMP%)에 저장된 뒤 실행됩니다.</p>
+</main>
+<script>
+  const url = new URL("v1/install-windows.ps1", location.href).href;
+  const cmd = "irm " + url + " -OutFile $env:TEMP\\ai-setup.ps1; powershell -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\\ai-setup.ps1";
+  document.getElementById("cmd").textContent = cmd;
+  document.getElementById("copy").addEventListener("click", async () => {
+    const out = document.getElementById("copied");
+    try { await navigator.clipboard.writeText(cmd); out.textContent = "복사했습니다. PowerShell 창에서 마우스 오른쪽 버튼을 누르세요."; }
+    catch (e) { out.textContent = "자동 복사가 안 됩니다. 위 글자를 마우스로 끌어 선택한 뒤 Ctrl+C를 눌러 주세요."; }
+  });
+</script>
+</body>
+</html>
