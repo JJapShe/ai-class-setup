@@ -14,35 +14,46 @@
   p, li { font-size:1.02rem; }
   .lead { color:var(--muted); margin:0 0 24px; }
   .notice { background:#fff7e6; border:1px solid #f3d89a; border-radius:10px; padding:14px 16px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:0 12px 12px 12px; padding:20px; }
   ol { padding-left:1.3em; } ol li { margin:10px 0; }
   .cmd { display:flex; gap:8px; align-items:stretch; margin:10px 0 4px; }
-  .cmd code { flex:1; background:var(--code); color:#e8edf7; border-radius:8px; padding:12px 14px; font-size:.86rem; overflow-x:auto; white-space:nowrap; font-family:Consolas,"D2Coding",monospace; }
-  button { border:0; border-radius:8px; background:var(--accent); color:#fff; font-size:1rem; padding:0 18px; cursor:pointer; min-height:44px; }
+  .cmd code { flex:1; background:var(--code); color:#e8edf7; border-radius:8px; padding:12px 14px; font-size:.86rem; overflow-x:auto; white-space:nowrap; font-family:Consolas,Menlo,"D2Coding",monospace; }
+  button { font:inherit; }
+  .copy { border:0; border-radius:8px; background:var(--accent); color:#fff; font-size:1rem; padding:0 18px; cursor:pointer; min-height:44px; }
   button:focus-visible { outline:3px solid #9bb8ff; outline-offset:2px; }
   .copied { font-size:.9rem; color:#127a3a; min-height:1.4em; }
+  [role=tablist] { display:flex; gap:4px; margin-top:8px; }
+  [role=tab] { border:1px solid var(--line); border-bottom:0; background:#eceff4; color:var(--muted); border-radius:10px 10px 0 0; padding:10px 22px; font-size:1.02rem; cursor:pointer; min-height:44px; }
+  [role=tab][aria-selected=true] { background:#fff; color:var(--ink); font-weight:600; position:relative; top:1px; }
   table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
   th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); font-size:.97rem; }
   th { background:#f0f2f6; font-weight:600; }
   tr:last-child td { border-bottom:0; }
   .small { color:var(--muted); font-size:.92rem; }
+  kbd { background:#eef1f6; border:1px solid var(--line); border-radius:4px; padding:0 5px; font-size:.92em; }
   a { color:var(--accent); }
 </style>
 </head>
 <body>
 <main>
   <h1>AI 1:1 수업 준비: 프로그램 한 번에 설치</h1>
-  <p class="lead">수업에 필요한 프로그램을 Windows 컴퓨터에 한 번에 설치합니다. 10~20분쯤 걸립니다.</p>
+  <p class="lead">수업에 필요한 프로그램을 컴퓨터에 한 번에 설치합니다. 10~20분쯤 걸립니다.</p>
 
-  <p class="notice">강사에게 이 링크를 직접 받으신 분만 써 주세요. 모르는 사람이 보낸 명령은 PowerShell에 붙여 넣지 마세요.</p>
+  <p class="notice">강사에게 이 링크를 직접 받으신 분만 써 주세요. 모르는 사람이 보낸 명령은 붙여 넣지 마세요.</p>
 
-  <h2>설치 순서 (Windows 10, 11)</h2>
-  <div class="card">
+  <h2>설치 순서</h2>
+  <div role="tablist" aria-label="컴퓨터 종류">
+    <button type="button" role="tab" id="tab-win" aria-controls="panel-win" aria-selected="true">Windows</button>
+    <button type="button" role="tab" id="tab-mac" aria-controls="panel-mac" aria-selected="false" tabindex="-1">맥 (Mac)</button>
+  </div>
+
+  <section class="card" role="tabpanel" id="panel-win" aria-labelledby="tab-win">
+    <p class="small">Windows 10, 11</p>
     <ol>
       <li>키보드의 <b>Windows 키</b>를 누르고 <b>PowerShell</b>이라고 입력한 뒤 Enter를 누릅니다. 파란색 또는 검은색 창이 열립니다.</li>
       <li>아래 <b>복사</b> 버튼을 누릅니다.
-        <div class="cmd"><code id="cmd">불러오는 중</code><button type="button" id="copy">복사</button></div>
-        <div class="copied" id="copied" role="status" aria-live="polite"></div>
+        <div class="cmd"><code data-cmd="win">불러오는 중</code><button type="button" class="copy" data-copy="win" data-paste="PowerShell 창에서 마우스 오른쪽 버튼을 누르세요.">복사</button></div>
+        <div class="copied" data-status="win" role="status" aria-live="polite"></div>
       </li>
       <li>PowerShell 창 안에서 <b>마우스 오른쪽 버튼</b>을 한 번 누르면 붙여 넣어집니다. 그다음 Enter를 누릅니다.</li>
       <li>"어떤 AI를 쓰시나요?"가 나오면 유료 계정이 있는 AI의 번호를 입력하고 Enter를 누릅니다.</li>
@@ -50,7 +61,25 @@
       <li>"설치가 끝났습니다"가 나오면 PowerShell 창을 닫습니다.</li>
     </ol>
     <p class="small">빨간 글씨로 "설치하지 못한 것"이 나오면 그 화면을 사진으로 찍어 강사에게 보내 주세요. 수업 때 같이 해결합니다.</p>
-  </div>
+    <p class="small">스크립트 원문: <a href="v1/install-windows.ps1">install-windows.ps1</a></p>
+  </section>
+
+  <section class="card" role="tabpanel" id="panel-mac" aria-labelledby="tab-mac" hidden>
+    <p class="small">M1 이후 칩(Apple Silicon)을 쓰는 맥, macOS 13(Ventura) 이상. 확인 방법: 화면 왼쪽 위 사과 메뉴 &gt; "이 Mac에 관하여"에서 "칩"이 Apple M으로 시작하면 됩니다. "프로세서"에 Intel이라고 나오면 수업 때 강사와 같이 설치합니다.</p>
+    <ol>
+      <li><kbd>Cmd</kbd>+<kbd>스페이스</kbd>를 누르고 <b>터미널</b>이라고 입력한 뒤 Enter를 누릅니다.</li>
+      <li>아래 <b>복사</b> 버튼을 누릅니다.
+        <div class="cmd"><code data-cmd="mac">불러오는 중</code><button type="button" class="copy" data-copy="mac" data-paste="터미널 창에서 Cmd+V를 누르세요.">복사</button></div>
+        <div class="copied" data-status="mac" role="status" aria-live="polite"></div>
+      </li>
+      <li>터미널 창에서 <kbd>Cmd</kbd>+<kbd>V</kbd>로 붙여 넣고 Enter를 누릅니다.</li>
+      <li>처음이면 Homebrew(맥용 설치 도구)부터 설치합니다. <b>맥 로그인 암호</b>를 물으면 입력하고 Enter를 누릅니다. 입력해도 화면에 글자가 안 보이는 것이 정상입니다. "Press RETURN"이 나오면 Enter를 누릅니다. 개발 도구를 받느라 몇 분 걸릴 수 있습니다.</li>
+      <li>"어떤 AI를 쓰시나요?"가 나오면 유료 계정이 있는 AI의 번호를 입력하고 Enter를 누릅니다. 중간에 암호를 다시 물으면 같은 암호를 입력합니다.</li>
+      <li>"설치가 끝났습니다"가 나오면 <kbd>Cmd</kbd>+<kbd>Q</kbd>로 터미널을 완전히 닫습니다.</li>
+    </ol>
+    <p class="small">빨간 글씨로 "설치하지 못한 것"이 나오면 그 화면을 사진으로 찍어 강사에게 보내 주세요. 수업 때 같이 해결합니다.</p>
+    <p class="small">스크립트 원문: <a href="v1/install-mac.sh">install-mac.sh</a></p>
+  </section>
 
   <h2>설치되는 프로그램</h2>
   <table>
@@ -61,25 +90,49 @@
       <tr><td>Git</td><td>작업 기록을 남기는 도구</td></tr>
       <tr><td>Python</td><td>엑셀, 문서 작업에 쓰는 프로그램 실행 도구</td></tr>
       <tr><td>Node.js</td><td>AI 도우미 기능(스킬)을 설치하는 도구</td></tr>
+      <tr><td>Homebrew (맥만)</td><td>맥에서 위 프로그램들을 받는 공식 설치 도구</td></tr>
     </tbody>
   </table>
-  <p class="small">이미 설치된 프로그램은 건너뜁니다. 모든 프로그램은 Windows에 들어 있는 공식 설치 도구(winget)로 받습니다.</p>
-
-  <h2>맥북을 쓰시나요?</h2>
-  <p>맥북은 수업 때 강사와 같이 설치합니다. 미리 하실 일은 없습니다.</p>
-
-  <h2>설치 내용을 직접 보고 싶으시면</h2>
-  <p class="small">실행되는 스크립트 원문: <a id="src" href="v1/install-windows.ps1">install-windows.ps1</a>. 받은 파일은 컴퓨터의 임시 폴더(%TEMP%)에 저장된 뒤 실행됩니다.</p>
+  <p class="small">이미 설치된 프로그램은 건너뜁니다. Windows는 Windows에 들어 있는 설치 도구(winget)로, 맥은 Homebrew로 받습니다. 받은 스크립트는 컴퓨터의 임시 폴더에 저장된 뒤 실행됩니다.</p>
 </main>
 <script>
-  const url = new URL("v1/install-windows.ps1", location.href).href;
-  const cmd = "irm " + url + " -OutFile $env:TEMP\\ai-setup.ps1; powershell -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\\ai-setup.ps1";
-  document.getElementById("cmd").textContent = cmd;
-  document.getElementById("copy").addEventListener("click", async () => {
-    const out = document.getElementById("copied");
-    try { await navigator.clipboard.writeText(cmd); out.textContent = "복사했습니다. PowerShell 창에서 마우스 오른쪽 버튼을 누르세요."; }
-    catch (e) { out.textContent = "자동 복사가 안 됩니다. 위 글자를 마우스로 끌어 선택한 뒤 Ctrl+C를 눌러 주세요."; }
+  const base = location.href;
+  const winUrl = new URL("v1/install-windows.ps1", base).href;
+  const macUrl = new URL("v1/install-mac.sh", base).href;
+  const cmds = {
+    win: "irm " + winUrl + " -OutFile $env:TEMP\\ai-setup.ps1; powershell -NoProfile -ExecutionPolicy Bypass -File $env:TEMP\\ai-setup.ps1",
+    mac: "curl -fsSL " + macUrl + " -o /tmp/ai-setup.sh && bash /tmp/ai-setup.sh"
+  };
+  document.querySelectorAll("[data-cmd]").forEach(el => { el.textContent = cmds[el.dataset.cmd]; });
+  document.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const key = btn.dataset.copy;
+      const out = document.querySelector('[data-status="' + key + '"]');
+      try { await navigator.clipboard.writeText(cmds[key]); out.textContent = "복사했습니다. " + btn.dataset.paste; }
+      catch (e) { out.textContent = "자동 복사가 안 됩니다. 위 글자를 마우스로 끌어 선택한 뒤 복사해 주세요."; }
+    });
   });
+
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function select(tab) {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", on);
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => select(t));
+    t.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        select(next); next.focus();
+      }
+    });
+  });
+  const ua = navigator.userAgent;
+  if (/Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua)) select(document.getElementById("tab-mac"));
 </script>
 </body>
 </html>
