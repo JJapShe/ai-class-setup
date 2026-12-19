@@ -1,0 +1,3 @@
+# Keep Windows scripts byte-for-byte (CRLF and BOM) so the served files match.
+*.ps1 -text
+*.bat -text
