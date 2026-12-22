@@ -1,7 +1,7 @@
 #!/bin/bash
 # AI 1:1 수업 기본 설치 (macOS, Apple Silicon)
 #
-# 설치하는 것: Homebrew(없을 때), Orca, Git, Python 3.14, Node.js, 고른 AI 에이전트 하나
+# 설치하는 것: Homebrew(없을 때), Orca, Git, Python 3.14, Node.js, D2Coding 글꼴, 고른 AI 에이전트 하나
 # 선택(--docs): LibreOffice, Pandoc, Poppler (엑셀, 문서 스킬용)
 # 이미 있는 프로그램은 건너뛴다. 기록은 ${TMPDIR}ai-class-setup.log 에 남는다.
 #
@@ -77,7 +77,8 @@ fi
 TARGETS="Orca|cask|stablyai/orca/orca|app:Orca
 Git|formula|git|git
 Python|formula|python@3.14|python
-Node.js|formula|node|node"
+Node.js|formula|node|node
+D2Coding|cask|font-d2coding|font:D2Coding"
 agent_line() {
   case "$1" in
     claude) echo "Claude Code|cask|claude-code|claude" ;;
@@ -123,6 +124,7 @@ has_git() {
 is_installed() { # $1 종류, $2 brew 이름, $3 확인 대상
   case "$3" in
     app:*) [ -d "/Applications/${3#app:}.app" ] && return 0 ;;
+    font:*) for f in "$HOME/Library/Fonts/${3#font:}"* "/Library/Fonts/${3#font:}"*; do [ -e "$f" ] && return 0; done ;;
     python) find_python >/dev/null && return 0 ;;
     git) has_git && return 0 ;;
     *) command -v "$3" >/dev/null 2>&1 && return 0 ;;
@@ -132,7 +134,7 @@ is_installed() { # $1 종류, $2 brew 이름, $3 확인 대상
 
 version_text() { # $1 확인 대상
   case "$1" in
-    app:*) echo "설치됨" ;;
+    app:*|font:*) echo "설치됨" ;;
     python) p=$(find_python) && "$p" --version 2>&1 | head -1 ;;
     *) "$1" --version 2>&1 | head -1 ;;
   esac
@@ -172,4 +174,5 @@ if [ -n "$FAILED" ]; then
   exit 1
 elif [ "$CHECK" = 0 ]; then
   green "설치가 끝났습니다. 터미널을 완전히 닫고(Cmd+Q) 새로 열어 주세요."
+  echo "Orca 글꼴: Orca를 다시 연 뒤 설정 > 모양 > 터미널의 \"글꼴 패밀리\"에 D2Coding을 입력해 주세요."
 fi

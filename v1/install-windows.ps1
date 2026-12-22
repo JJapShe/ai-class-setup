@@ -1,6 +1,6 @@
 ﻿# AI 1:1 수업 기본 설치 (Windows 10, 11)
 #
-# 설치하는 것: Orca, Git, Python 3.14, Node.js LTS, 고른 AI 에이전트 하나
+# 설치하는 것: Orca, Git, Python 3.14, Node.js LTS, D2Coding 글꼴, 고른 AI 에이전트 하나
 # 선택(-Docs): LibreOffice, Pandoc, Poppler (엑셀, 문서 스킬용)
 # 이미 있는 프로그램은 건너뛴다. 설치 기록은 %TEMP%\ai-class-setup.log 에 남는다.
 #
@@ -19,8 +19,16 @@ $base = @(
     @{ Name = 'Orca';        Id = 'StablyAI.Orca';      Cmd = $null },
     @{ Name = 'Git';         Id = 'Git.Git';            Cmd = 'git' },
     @{ Name = 'Python';      Id = 'Python.Python.3.14'; Cmd = 'python'; Scope = 'user'; MinVersion = '3.10' },
-    @{ Name = 'Node.js LTS'; Id = 'OpenJS.NodeJS.LTS';  Cmd = 'node' }
+    @{ Name = 'Node.js LTS'; Id = 'OpenJS.NodeJS.LTS';  Cmd = 'node' },
+    @{ Name = 'D2Coding';    Id = $null;                Cmd = $null; Custom = 'font' }
 )
+# D2Coding은 winget에 없어서 네이버 공식 배포 파일(OFL-1.1)을 받는다. 해시는 Homebrew font-d2coding 기록과 같다.
+$fontZipUrl = 'https://github.com/naver/d2codingfont/releases/download/VER1.4.0/D2Coding-Ver1.4.0-20261003.zip'
+$fontZipSha256 = '17E2DA5E2879006EB725B87943F7988736EF8B6C9F8B84BC8E3BDBCB8DD46744'
+$fontFiles = [ordered]@{
+    'D2Coding (TrueType)'      = 'D2Coding-Ver1.4.0-20261003.ttf'
+    'D2Coding Bold (TrueType)' = 'D2CodingBold-Ver1.4.0-20261003.ttf'
+}
 $agentPkgs = @{
     claude      = @{ Name = 'Claude Code';     Id = 'Anthropic.ClaudeCode';  Cmd = 'claude' }
     codex       = @{ Name = 'Codex CLI';       Id = 'OpenAI.Codex';          Cmd = 'codex' }
@@ -49,7 +57,51 @@ function Find-Command($name) {
     return $c
 }
 
+function Test-D2Coding {
+    # 사용자 글꼴과 시스템 글꼴 등록 목록에서 이름이 D2Coding으로 시작하는 항목을 찾는다.
+    foreach ($key in 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts',
+                     'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Fonts') {
+        $props = Get-ItemProperty -Path $key -ErrorAction SilentlyContinue
+        if ($props -and ($props.PSObject.Properties.Name -like 'D2Coding*')) { return $true }
+    }
+    return $false
+}
+
+function Install-D2Coding {
+    # 이 사용자 글꼴 폴더에 넣으므로 관리자 권한은 필요 없다.
+    # 어느 단계든 실패하면 catch로 가서 실패로 보고하도록, 이 함수 안에서만 오류를 멈춤으로 바꾼다.
+    $ErrorActionPreference = 'Stop'
+    $work =Join-Path $env:TEMP ('d2coding-' + [guid]::NewGuid().ToString('N'))
+    try {
+        New-Item -ItemType Directory -Path $work | Out-Null
+        $zip = Join-Path $work 'd2coding.zip'
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -Uri $fontZipUrl -OutFile $zip -UseBasicParsing
+        if ((Get-FileHash -Path $zip -Algorithm SHA256).Hash -ne $fontZipSha256) {
+            Write-Host '받은 글꼴 파일이 예상한 파일과 다릅니다. 설치하지 않습니다.' -ForegroundColor Red
+            return 1
+        }
+        Expand-Archive -Path $zip -DestinationPath $work
+        $fontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+        if (-not (Test-Path $fontDir)) { New-Item -ItemType Directory -Path $fontDir | Out-Null }
+        $key = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+        if (-not (Test-Path $key)) { New-Item -Path $key | Out-Null }
+        foreach ($name in $fontFiles.Keys) {
+            $dest = Join-Path $fontDir $fontFiles[$name]
+            Copy-Item -Path (Join-Path $work ('D2Coding\' + $fontFiles[$name])) -Destination $dest -Force
+            New-ItemProperty -Path $key -Name $name -Value $dest -PropertyType String -Force | Out-Null
+        }
+        return 0
+    } catch {
+        Write-Host ('글꼴 설치 중 오류: {0}' -f $_.Exception.Message) -ForegroundColor Red
+        return 1
+    } finally {
+        Remove-Item -Path $work -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+
 function Test-Installed($p) {
+    if ($p.Custom -eq 'font') { return (Test-D2Coding) }
     $c = Find-Command $p.Cmd
     if ($c -and $p.MinVersion) {
         # 너무 낮은 버전만 있으면 없는 것으로 보고 새로 설치한다.
@@ -70,6 +122,7 @@ function Get-VersionText($p) {
 }
 
 function Install-Package($p) {
+    if ($p.Custom -eq 'font') { return (Install-D2Coding) }
     $wingetArgs = @('install', '--id', $p.Id, '--exact', '--source', 'winget',
                     '--accept-package-agreements', '--accept-source-agreements', '--silent')
     if ($p.Scope) { $wingetArgs += @('--scope', $p.Scope) }
@@ -137,6 +190,7 @@ if ($failed.Count -gt 0) {
     Write-Host ('이 창을 사진으로 찍어 강사에게 보내 주세요. 기록 파일: {0}' -f $log)
 } elseif (-not $CheckOnly) {
     Write-Host '설치가 끝났습니다. 열려 있는 터미널 창을 모두 닫고 새로 열어 주세요.' -ForegroundColor Green
+    Write-Host 'Orca 글꼴: Orca를 다시 연 뒤 설정 > 모양 > 터미널의 "글꼴 패밀리"에 D2Coding을 입력해 주세요.'
 }
 
 Stop-Transcript | Out-Null
